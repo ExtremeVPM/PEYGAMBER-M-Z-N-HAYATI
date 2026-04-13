@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EMR Studio - Peygamberimizin Hayatı</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Permanent+Marker&family=Inter:wght@300;500;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #d946ef;
+            --bg: #05060f;
+            --card: rgba(255, 255, 255, 0.03);
+            --lacivert: #001f5b;
+            --gold: #facc15;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: #fff;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .bg-animate {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 20% 30%, #1e1b4b 0%, transparent 40%),
+                        radial-gradient(circle at 80% 70%, #312e81 0%, transparent 40%);
+            z-index: -1;
+            filter: blur(80px);
+        }
+
+        .container {
+            width: 95%;
+            max-width: 450px;
+            z-index: 1;
+        }
+
+        .glass-card {
+            background: var(--card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 36px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            animation: fadeIn 0.8s ease-out;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .emr-logo {
+            font-family: 'Permanent Marker', cursive;
+            font-size: 3.5rem;
+            color: var(--lacivert);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5), 0 0 10px rgba(255,255,255,0.2);
+            margin-bottom: 5px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .emr-logo::after {
+            content: 'STUDIO';
+            position: absolute;
+            bottom: -10px;
+            right: -10px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            color: var(--gold);
+        }
+
+        h1 { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; letter-spacing: 1px; margin: 20px 0; background: linear-gradient(to right, #a78bfa, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .btn-pro {
+            width: 100%;
+            padding: 18px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 800;
+            font-size: 1rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 12px 24px rgba(139, 92, 246, 0.4);
+            margin-top: 10px;
+        }
+
+        .btn-pro:active { transform: scale(0.96); }
+
+        #progress { font-size: 0.8rem; color: #a78bfa; font-weight: bold; margin-bottom: 15px; text-transform: uppercase; }
+        #question { font-size: 1.1rem; font-weight: 700; margin: 20px 0; line-height: 1.5; color: #e2e8f0; text-align: left; }
+        #answer-box { background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); padding: 15px; border-radius: 16px; margin-bottom: 20px; color: #34d399; display: none; font-size: 0.95rem; line-height: 1.6; text-align: left; }
+        
+        /* Scrollbar güzelleştirme */
+        .glass-card::-webkit-scrollbar { width: 5px; }
+        .glass-card::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="bg-animate"></div>
+
+<div class="container">
+    <div class="glass-card">
+        <div id="splash">
+            <div class="emr-logo">EMR</div>
+            <h1>PEYGAMBERİMİZİN HAYATI<br><small style="font-size: 0.8rem; color: #94a3b8;">Bedir Savaşı Ünitesi</small></h1>
+            <p style="color: #94a3b8; margin-bottom: 30px; font-size: 0.9rem;">Bu maratonda Bedir Savaşı'nın nedenlerini, sonuçlarını ve İslam tarihindeki önemini öğreneceksin.</p>
+            <button class="btn-pro" onclick="startQuiz()">Maratonu Başlat</button>
+        </div>
+
+        <div id="quiz" style="display:none;">
+            <div id="progress"></div>
+            <div id="question"></div>
+            <div id="answer-box"></div>
+            <button id="action-btn" class="btn-pro" onclick="handleStep()">Cevabı Gör</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { 
+            q: "Müslümanların Mekke kervanlarını takip etmelerinin temel nedeni nedir? [cite: 52]", 
+            a: "Temel neden, Müslümanların Mekke'de bıraktıkları mallara el konulması sonucu uğradıkları ekonomik zararı telafi etmek ve gasp edilen haklarını geri almaktır. [cite: 51, 52]" 
+        },
+        { 
+            q: "Bedir Savaşı’nın ortaya çıkmasına neden olan gelişmeleri açıklayınız. [cite: 54, 57]", 
+            a: "Şam'dan dönen Ebu Süfyan yönetimindeki kervan haberi üzerine Hz. Peygamber harekete geçmiş, Ebu Süfyan'ın yardım istemesiyle müşrik ordusu yola çıkmıştır. Kervan yerine orduyla karşılaşma ihtimali savaşa yol açmıştır. [cite: 54, 56, 57, 58]" 
+        },
+        { 
+            q: "Hz. Peygamber’in savaş öncesinde ashabıyla istişare etmesinin önemi nedir? [cite: 59, 60]", 
+            a: "Bu durum İslam'da görüş alışverişine (istişareye) verilen önemi gösterir. İstişare, ortak karara varılmasını sağlayarak Müslümanlar arasındaki birlik ve motivasyonu en üst seviyeye çıkarmıştır. [cite: 59, 60, 66]" 
+        },
+        { 
+            q: "Müslümanların sayıca az olmalarına rağmen savaşı kazanmalarında etkili olan faktörler nelerdir? [cite: 64, 69]", 
+            a: "Sayıca az olmalarına rağmen güçlü bir iman, kararlılık, dayanışma ruhu, planlı hareket etmeleri ve Allah'ın yardımı zaferi getiren temel faktörlerdir. [cite: 64, 68, 69]" 
+        },
+        { 
+            q: "Bedir Savaşı’nın İslam tarihi açısından önemi nedir? [cite: 72]", 
+            a: "Müslümanların müşriklerle yaptığı ilk büyük savaştır. Bu zaferle Müslümanlar siyasi bir güç haline gelmiş, İslam'ın yayılması hızlanmış ve Müslümanların moral/motivasyonu artmıştır. [cite: 67, 70, 71, 72]" 
+        },
+        { 
+            q: "Müslümanların başlangıçta savaşmak yerine kervanı hedef almalarının sebebi nedir? [cite: 52]", 
+            a: "Temel amaç, kan dökmek değil, Mekke'de haksız yere el konulan mallarının ekonomik karşılığını ticaret kervanı yoluyla geri almaktır. [cite: 52, 63]" 
+        },
+        { 
+            q: "Ebu Süfyan’ın aldığı önlemler Bedir Savaşı’nın seyrini nasıl etkilemiştir? [cite: 56, 57]", 
+            a: "Ebu Süfyan durumu fark edip Mekke'ye haber göndererek büyük bir müşrik ordusunun hazırlanmasına neden olmuştur. Bu durum, olayı kervan takibinden çıkarıp büyük bir ordu savaşına dönüştürmüştür. [cite: 56, 57, 58]" 
+        },
+        { 
+            q: "Müslümanların savaş öncesinde yeterli hazırlık yapmamış olmalarının nedeni nedir? [cite: 63]", 
+            a: "Çünkü Müslümanlar evlerinden çıkarken büyük bir orduyla savaşmak için değil, sadece bir ticaret kervanını ele geçirmek amacıyla yola çıkmışlardı. [cite: 63, 88]" 
+        },
+        { 
+            q: "Hz. Peygamber’in savaşta gönüllülük esasını benimsemesi nasıl bir etki oluşturmuştur? [cite: 65, 66]", 
+            a: "Kimsenin zorla savaşa katılmasına izin verilmemesi, katılanların tam bir inanç ve samimiyetle mücadele etmesini sağlamış, ordu içindeki birliği ve motivasyonu pekiştirmiştir. [cite: 65, 66]" 
+        },
+        { 
+            q: "Bedir Savaşı’nın Müslümanların Medine’deki konumuna etkisi nedir? [cite: 70]", 
+            a: "Zafer, Müslümanların moralini yükseltmiş, Medine'deki dini ve siyasi konumlarını güçlendirmiş ve askeri bir güç olduklarını herkese kanıtlamıştır. [cite: 70, 71]" 
+        }
+    ];
+
+    let index = 0;
+    let showingAnswer = false;
+    let questions = [];
+
+    function startQuiz() {
+        document.getElementById('splash').style.display = 'none';
+        document.getElementById('quiz').style.display = 'block';
+        questions = [...quizData].sort(() => Math.random() - 0.5);
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const q = questions[index];
+        document.getElementById('progress').innerText = `SORU: ${index + 1} / ${questions.length}`;
+        document.getElementById('question').innerText = q.q;
+        document.getElementById('answer-box').style.display = 'none';
+        document.getElementById('answer-box').innerText = q.a;
+        document.getElementById('action-btn').innerText = "Cevabı Gör";
+        showingAnswer = false;
+    }
+
+    function handleStep() {
+        if (!showingAnswer) {
+            document.getElementById('answer-box').style.display = 'block';
+            document.getElementById('action-btn').innerText = "Sıradaki Soru";
+            showingAnswer = true;
+        } else {
+            index++;
+            if (index < questions.length) loadQuestion();
+            else { 
+                alert("Tebrikler! Siyer Maratonu'nu Tamamladın."); 
+                location.reload(); 
+            }
+        }
+    }
+</script>
+</body>
+</html>
